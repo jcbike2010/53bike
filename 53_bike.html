@@ -1,0 +1,1881 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>博嘉實小｜踩動未來單車行路線與任務規劃</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <style>
+    :root {
+      --primary: #0284c7; --primary-dark: #0369a1; --secondary: #f0f9ff;
+      --accent: #f59e0b; --success: #10b981; --danger: #ef4444;
+      --text-main: #1e293b; --text-muted: #64748b; --bg-page: #f8fafc;
+      --card-bg: #ffffff; --border-color: #e2e8f0;
+      --radius-lg: 24px; --radius-md: 16px; --radius-sm: 8px;
+      --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
+      --shadow-lg: 0 20px 40px -10px rgba(0, 0, 0, 0.12);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Noto Sans TC', sans-serif; background-color: var(--bg-page); color: var(--text-main); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+    
+    header { background: linear-gradient(135deg, #0ea5e9 0%, #3b82f6 100%); color: white; padding: 40px 20px; position: relative; overflow: hidden; box-shadow: var(--shadow-md); }
+    header::before { content: ''; position: absolute; top: -50px; right: -50px; width: 300px; height: 300px; border-radius: 50%; background: rgba(255, 255, 255, 0.1); z-index: 0; }
+    .header-inner { max-width: 1400px; margin: 0 auto; position: relative; z-index: 1; }
+    .header-content { background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: var(--radius-lg); padding: 30px; display: flex; flex-direction: column; align-items: center; width: 100%; overflow: hidden; }
+    
+    .hero-map { width: 100%; max-width: 1200px; height: auto; border-radius: var(--radius-md); box-shadow: 0 10px 30px rgba(0,0,0,0.2); border: 4px solid rgba(255,255,255,0.8); display: block; margin-bottom: 20px; }
+
+    .top-actions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 10px; align-items: center; justify-content: center; width: 100%; }
+    
+    /* 🚀 分頁按鈕樣式：彈性換行 (Flex Wrap) */
+    .tab-group { 
+        display: flex; 
+        flex-direction: row; 
+        flex-wrap: wrap; 
+        justify-content: center;
+        background: rgba(255,255,255,0.15); 
+        border-radius: 16px; 
+        padding: 6px; 
+        border: 1px solid rgba(255,255,255,0.3); 
+        gap: 6px; 
+        width: 100%; 
+        max-width: 820px;
+    }
+    
+    button.tab-btn { 
+        background: transparent; color: white; box-shadow: none; 
+        padding: 8px 16px; font-size: 14px; transform: none; 
+        white-space: nowrap; 
+        flex: 1 1 auto; 
+        text-align: center;
+    }
+    button.tab-btn.active { background: white; color: var(--primary-dark); box-shadow: var(--shadow-sm); border-radius: 12px; }
+    button.tab-btn:hover:not(.active) { background: rgba(255,255,255,0.2); border-radius: 12px; }
+    button.tab-btn.print-tab { background: rgba(255,255,255,0.92); color: var(--primary-dark); box-shadow: var(--shadow-sm); }
+    button.tab-btn.print-tab:hover { background: white; transform: translateY(-2px); }
+    button.tab-btn.print-tab i { color: var(--accent); }
+
+    button { border: none; border-radius: 999px; padding: 10px 20px; background: white; color: var(--primary); font-family: inherit; font-weight: 700; font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); white-space: nowrap; flex: 0 0 auto; }
+    button:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.15); background: #f8fafc; }
+    button.btn-outline { background: transparent; border: 2px solid rgba(255,255,255,0.8); color: white; box-shadow: none; }
+    button.btn-outline:hover { background: rgba(255,255,255,0.2); border-color: white; }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+    .spin { animation: spin 1s linear infinite; }
+    
+    main { max-width: 1200px; margin: -30px auto 60px; padding: 0 20px; position: relative; z-index: 2; }
+    
+    .tab-content { display: none; animation: fadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+    .tab-content.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card { background: var(--card-bg); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); overflow: hidden; border: 1px solid var(--border-color); margin-bottom: 24px; }
+    .card-header { padding: 16px 24px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; background: #ffffff; }
+    .card-title { margin: 0; font-size: 18px; font-weight: 800; color: var(--text-main); display: flex; align-items: center; gap: 10px; }
+    .card-title i { color: var(--primary); font-size: 20px; }
+    .card-body { padding: 20px; }
+    .badge { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--secondary); color: var(--primary-dark); gap: 6px; }
+    
+    .table-container { overflow-x: auto; width: 100%; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; table-layout: fixed; }
+    th, td { padding: 12px 10px; border-bottom: 1px solid var(--border-color); vertical-align: middle; }
+    th { background: #f1f5f9; color: var(--text-muted); font-weight: 800; font-size: 13px; }
+    
+    .small-input { width: 100%; border: 2px solid var(--border-color); border-radius: var(--radius-sm); padding: 8px; font-size: 13px; text-align: center; font-weight: 700; background: #f8fafc; }
+    .small-input:focus { outline: none; border-color: var(--primary); background: white; }
+
+    .btn-row { display: flex; gap: 6px; margin-top: 8px; height: 36px; }
+    .upload-btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 4px; background: #f1f5f9; border: 2px dashed #cbd5e1; border-radius: var(--radius-sm); color: var(--text-muted); font-weight: 700; font-size: 12px; cursor: pointer; transition: 0.2s; }
+    .upload-btn:hover { background: #e2e8f0; border-color: #94a3b8; }
+    .estimate-pill { flex: 1; display: flex; align-items: center; justify-content: center; gap: 4px; background: #f59e0b; color: white; font-size: 12px; font-weight: 800; border-radius: var(--radius-sm); text-align: center; line-height: 1.2; box-shadow: 0 2px 4px rgba(245,158,11,0.2); }
+    .route-photo { width: 100%; height: 160px; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--border-color); }
+
+    /* 響應式補強：讓文字輸入區不要被固定高度限制，手機與列印更穩定 */
+    textarea {
+      width: 100%;
+      min-height: 100px;
+      max-height: 260px;
+      box-sizing: border-box;
+    }
+
+    .group-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .group-card { border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 16px; background: #fff; box-shadow: var(--shadow-sm); }
+    .group-card h3 { margin: 0 0 12px; font-size: 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed var(--border-color); padding-bottom: 10px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 800; color: var(--text-muted); margin-bottom: 8px; }
+    
+    /* 🚀 學生名單對稱問題：100%寬度 + 跨欄置中 */
+    .student-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+    .grid-input { 
+        width: 100%; 
+        box-sizing: border-box; 
+        padding: 8px; 
+        font-size: 13px; 
+        border: 1px solid var(--border-color); 
+        border-radius: var(--radius-sm); 
+        text-align: center; 
+        background: #f8fafc; 
+        transition: 0.2s;
+    }
+    .grid-input:focus { outline: none; border-color: var(--primary); background: #ffffff; }
+    /* 第7個輸入框跨滿整列，保持完美對稱 */
+    .student-grid .grid-input:nth-child(7) { grid-column: span 2; }
+    
+    .speed-dashboard { background: #f0fdf4; border-bottom: 2px solid #bbf7d0; padding: 12px 24px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+    .speed-dashboard div { font-size: 13px; font-weight: 700; color: #166534; display: flex; align-items: center; gap: 6px; }
+    .speed-input { width: 60px !important; padding: 4px !important; border: 2px solid #22c55e !important; border-radius: 6px !important; font-weight: 900 !important; text-align: center; color: #15803d !important; display: inline-block !important; margin: 0 4px; }
+    
+    .toast-container { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(20px); background: #1e293b; color: white; padding: 12px 24px; border-radius: 999px; font-size: 14px; font-weight: 700; z-index: 9999; opacity: 0; pointer-events: none; transition: 0.3s ease; display: flex; align-items: center; gap: 10px; }
+    .toast-container.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ================= 🖨️ 列印模式：壓縮至 6 頁以內 ================= */
+    @media print {
+      @page { margin: 0.45cm; size: A4 landscape; }
+
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      html, body {
+        background: white !important;
+        color: black !important;
+        font-size: 9px !important;
+        line-height: 1.25 !important;
+      }
+
+      body { margin: 0 !important; }
+      header {
+        padding: 4px 0 6px !important;
+        border-bottom: 1px solid #999 !important;
+        box-shadow: none !important;
+        background: white !important;
+        color: black !important;
+      }
+      header::before { display: none !important; }
+      .header-inner { max-width: 100% !important; }
+      .header-content {
+        padding: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        background: transparent !important;
+        backdrop-filter: none !important;
+      }
+      .hero-map {
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: 118px !important;
+        object-fit: contain !important;
+        border: 1px solid #ddd !important;
+        border-radius: 6px !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+      }
+
+      .top-actions, .upload-btn, input[type="file"], .toast-container, .spin { display: none !important; }
+      main {
+        display: block !important;
+        margin: 4px 0 0 !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+      }
+
+      .tab-content {
+        display: block !important;
+        animation: none !important;
+        margin: 0 0 6px !important;
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+      #tab-schedule, #tab-groups {
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+
+      .card {
+        border: 1px solid #bbb !important;
+        box-shadow: none !important;
+        margin: 0 0 6px !important;
+        border-radius: 8px !important;
+        overflow: visible !important;
+        page-break-inside: auto !important;
+        break-inside: auto !important;
+      }
+      .card-header {
+        padding: 4px 8px !important;
+        background: #f1f5f9 !important;
+        border-bottom: 1px solid #bbb !important;
+        min-height: 0 !important;
+      }
+      .card-title { font-size: 12px !important; gap: 4px !important; }
+      .card-title i { font-size: 12px !important; }
+      .card-body { padding: 6px !important; }
+      .badge { font-size: 8px !important; padding: 2px 6px !important; }
+      .speed-dashboard {
+        padding: 4px 8px !important;
+        border-bottom: 1px solid #bbb !important;
+        gap: 4px !important;
+      }
+      .speed-dashboard div, .speed-dashboard span { font-size: 9px !important; }
+
+      .table-container { overflow: visible !important; }
+      table {
+        min-width: 100% !important;
+        width: 100% !important;
+        table-layout: fixed !important;
+        border-collapse: collapse !important;
+        font-size: 8.5px !important;
+      }
+      th, td {
+        padding: 3px 4px !important;
+        border: 1px solid #ddd !important;
+        vertical-align: top !important;
+      }
+      th {
+        background: #e5e7eb !important;
+        color: #111 !important;
+        font-size: 8.5px !important;
+      }
+      tr {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      .route-photo {
+        height: 46px !important;
+        border-radius: 4px !important;
+        object-fit: cover !important;
+      }
+      .btn-row { height: auto !important; margin-top: 2px !important; }
+      .estimate-pill {
+        min-height: 18px !important;
+        padding: 2px 4px !important;
+        font-size: 8px !important;
+        background: #fef3c7 !important;
+        color: #92400e !important;
+        box-shadow: none !important;
+      }
+
+      .small-input, .grid-input, input, textarea {
+        border: none !important;
+        border-bottom: 1px solid #ddd !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        color: #111 !important;
+        padding: 1px 2px !important;
+        font-size: 8.5px !important;
+        line-height: 1.2 !important;
+      }
+      textarea {
+        height: 44px !important;
+        min-height: 44px !important;
+        max-height: 44px !important;
+        resize: none !important;
+        overflow: hidden !important;
+        white-space: pre-wrap !important;
+      }
+
+      .group-grid {
+        display: grid !important;
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 6px !important;
+      }
+      .group-card {
+        padding: 6px !important;
+        border-radius: 8px !important;
+        box-shadow: none !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      .group-card h3 {
+        font-size: 10px !important;
+        margin-bottom: 4px !important;
+        padding-bottom: 3px !important;
+      }
+      .field { margin-bottom: 4px !important; }
+      .field label { font-size: 8.5px !important; margin-bottom: 2px !important; }
+      .student-grid { gap: 3px !important; }
+      .grid-input { height: 18px !important; }
+
+      #tab-staff { page-break-after: auto !important; break-after: auto !important; }
+      #staffTable textarea { height: 28px !important; min-height: 28px !important; max-height: 28px !important; }
+      #equipmentGrid {
+        grid-template-columns: repeat(4, 1fr) !important;
+        gap: 4px !important;
+      }
+      #equipmentGrid > div {
+        padding: 4px 6px !important;
+        gap: 4px !important;
+        border-radius: 6px !important;
+      }
+      #equipmentGrid input[type="checkbox"] {
+        width: 12px !important;
+        height: 12px !important;
+      }
+    }
+
+    /* ================= 📱 真正的響應式設計：打破表格框架 ================= */
+    @media (max-width: 768px) {
+      .header-content { padding: 20px 10px; }
+      .top-actions { justify-content: center; padding: 0 5px; }
+      main { padding: 0 10px; margin-top: -20px; }
+      
+      .speed-dashboard { flex-direction: column; align-items: flex-start; gap: 12px; padding: 12px 16px; }
+      .speed-dashboard > div { width: 100%; justify-content: space-between; flex-wrap: wrap; }
+      
+      /* --- 徹底改造表格為卡片 --- */
+      table { min-width: 100% !important; display: block; border: none; }
+      thead { display: none; }
+      tbody { display: block; width: 100%; }
+      
+      tr { 
+          display: block; 
+          background: #fff; 
+          border: 2px solid var(--border-color); 
+          border-radius: var(--radius-md); 
+          margin-bottom: 16px; 
+          box-shadow: 0 2px 8px rgba(0,0,0,0.05); 
+          padding: 8px 12px; 
+      }
+      
+      td { 
+          display: block; 
+          width: 100%; 
+          padding: 12px 0 !important; 
+          border-bottom: 1px dashed var(--border-color) !important; 
+          text-align: left; 
+      }
+      td:last-child { border-bottom: none !important; padding-bottom: 4px !important; }
+      
+      #stationBody td:nth-child(1)::before { content: "⏰ 預估時間與統計"; display: block; font-weight: 900; color: var(--primary); margin-bottom: 8px; font-size: 13px; }
+      #stationBody td:nth-child(2)::before { content: "📍 站點資訊與實景"; display: block; font-weight: 900; color: var(--primary); margin-bottom: 8px; font-size: 13px; }
+      #stationBody td:nth-child(3)::before { content: "📝 補給與注意事項"; display: block; font-weight: 900; color: var(--primary); margin-bottom: 8px; font-size: 13px; }
+
+      #staffTable tbody td:nth-child(1)::before { content: "🏷️ 任務組別"; display: block; font-weight: 900; color: var(--primary); margin-bottom: 6px; font-size: 13px; }
+      #staffTable tbody td:nth-child(2)::before { content: "🖼️ 照片"; display: block; font-weight: 900; color: var(--primary); margin-bottom: 6px; font-size: 13px; }
+      #staffTable tbody td:nth-child(3)::before { content: "📋 任務詳細內容"; display: block; font-weight: 900; color: var(--primary); margin-bottom: 6px; font-size: 13px; }
+      #staffTable tbody td:nth-child(4)::before { content: "🧑‍🏫 帶隊老師 1"; display: block; font-weight: 900; color: var(--primary); margin-bottom: 6px; font-size: 13px; }
+      #staffTable tbody td:nth-child(5)::before { content: "🤝 志工"; display: block; font-weight: 900; color: var(--primary); margin-bottom: 6px; font-size: 13px; }
+      #staffTable tbody td:nth-child(6)::before { content: "👨‍👩‍👧 隨行家長"; display: block; font-weight: 900; color: var(--primary); margin-bottom: 6px; font-size: 13px; }
+
+      textarea {
+        min-height: 110px !important;
+        height: auto !important;
+        max-height: none;
+      }
+      .route-photo { height: 140px; }
+      .group-grid { grid-template-columns: 1fr; }
+    }
+
+
+    /* ================= 📱 超小螢幕補強：iPhone SE / Google Sites iframe ================= */
+    @media (max-width: 480px) {
+      header {
+        padding: 24px 10px;
+      }
+
+      .header-content {
+        padding: 14px 8px;
+        border-radius: var(--radius-md);
+      }
+
+      .hero-map {
+        border-width: 2px;
+        margin-bottom: 14px;
+      }
+
+      .top-actions {
+        gap: 10px;
+      }
+
+      .tab-group {
+        max-width: 100%;
+        width: 100%;
+      }
+
+      button.tab-btn {
+        flex: 1 1 100%;
+        width: 100%;
+        font-size: 14px;
+        padding: 10px 12px;
+      }
+
+      button.tab-btn.print-tab {
+        background: white;
+      }
+
+      main {
+        padding: 0 8px;
+        margin-top: -16px;
+      }
+
+      .card {
+        border-radius: var(--radius-md);
+        margin-bottom: 16px;
+      }
+
+      .card-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 14px 16px;
+      }
+
+      .card-title {
+        font-size: 16px;
+      }
+
+      .card-body {
+        padding: 14px;
+      }
+
+      .speed-dashboard {
+        padding: 12px;
+      }
+
+      .speed-dashboard > div {
+        align-items: flex-start !important;
+      }
+
+      .speed-dashboard > div > div {
+        width: 100%;
+      }
+
+      tr {
+        padding: 8px 10px;
+        border-radius: var(--radius-sm);
+      }
+
+      td {
+        padding: 10px 0 !important;
+      }
+
+      .route-photo {
+        height: 120px;
+      }
+
+      .btn-row {
+        flex-direction: column;
+        height: auto;
+      }
+
+      .upload-btn,
+      .estimate-pill {
+        width: 100%;
+        min-height: 36px;
+      }
+
+      .student-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .student-grid .grid-input:nth-child(7) {
+        grid-column: auto;
+      }
+
+      .field > div[style*="display: flex"] {
+        flex-direction: column !important;
+      }
+
+      .small-input,
+      .grid-input,
+      textarea {
+        font-size: 14px;
+      }
+
+      #equipmentGrid {
+        grid-template-columns: 1fr !important;
+      }
+
+      .toast-container {
+        width: calc(100% - 24px);
+        bottom: 16px;
+        justify-content: center;
+        text-align: center;
+        border-radius: var(--radius-md);
+      }
+    }
+
+
+    .mobile-card-toggle { display: none; }
+
+    /* ================= 📱 手機精簡版：摘要優先，可展開細節 ================= */
+    @media (max-width: 768px) {
+      body { line-height: 1.45; }
+      header { padding: 18px 10px 42px; }
+      .header-content { padding: 14px 10px; border-radius: 18px; }
+      /* 手機版首頁活動圖：完整呈現，不裁切、不拉長 */
+      .hero-map {
+        width: 100%;
+        height: auto;
+        max-height: none;
+        object-fit: contain;
+        object-position: center;
+        margin-bottom: 12px;
+        border-width: 2px;
+        background: rgba(255,255,255,0.92);
+      }
+      main { margin-top: -34px; }
+      /* Google Sites 內嵌時常見窄寬度：讓首圖自然縮放，不觸發裁切 */
+      .header-inner,
+      .header-content { width: 100%; }
+
+      .card { border-radius: 18px; margin-bottom: 14px; }
+      .card-header { padding: 12px 14px; }
+      .card-body { padding: 12px; }
+
+      .mobile-card-toggle {
+        display: inline-flex;
+        width: auto;
+        min-height: 30px;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: var(--secondary);
+        color: var(--primary-dark);
+        box-shadow: none;
+        font-size: 12px;
+        font-weight: 900;
+        margin-top: 8px;
+      }
+      .mobile-card-toggle::after { content: '展開'; }
+      tr.expanded .mobile-card-toggle::after { content: '收合'; }
+      .staff-task-toggle::after { content: '任務'; }
+      tr.expanded .staff-task-toggle::after { content: '關閉'; }
+
+      /* 站點行程：手機先顯示摘要，照片與注意事項點開才看 */
+      #stationBody tr {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 8px;
+        padding: 12px;
+        margin-bottom: 10px;
+      }
+      #stationBody td { border-bottom: none !important; padding: 0 !important; }
+      #stationBody td::before { display: none !important; }
+      #stationBody td:nth-child(2) { order: 1; }
+      #stationBody td:nth-child(1) { order: 2; }
+      #stationBody td:nth-child(3) { order: 3; display: none; }
+      #stationBody tr.expanded td:nth-child(3) { display: block; }
+      #stationBody td:nth-child(2) strong {
+        font-size: 16px !important;
+        margin-bottom: 4px !important;
+        color: var(--text-main) !important;
+      }
+      #stationBody .route-photo,
+      #stationBody .upload-btn,
+      #stationBody .estimate-pill { display: none; }
+      #stationBody tr.expanded .route-photo { display: block; height: 96px; margin-top: 8px; }
+      #stationBody tr.expanded .btn-row { display: flex; height: auto; margin-top: 8px; }
+      #stationBody tr.expanded .upload-btn,
+      #stationBody tr.expanded .estimate-pill { display: flex; }
+      #stationBody .small-input {
+        text-align: left;
+        font-size: 15px;
+        padding: 8px 10px;
+        border-radius: 10px;
+      }
+      #stationBody td:nth-child(1) > div[style*="background"] {
+        margin-top: 8px !important;
+        padding: 8px !important;
+        gap: 6px !important;
+      }
+      #stationBody textarea {
+        min-height: 88px !important;
+        max-height: 140px;
+        font-size: 14px;
+        padding: 10px !important;
+      }
+
+      /* 師生分組：改成橫向滑動卡片，避免垂直拉超長 */
+      #groupGrid.group-grid {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(280px, 86vw);
+        grid-template-columns: none;
+        overflow-x: auto;
+        gap: 12px;
+        padding: 2px 2px 10px;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+      }
+      .group-card { scroll-snap-align: start; padding: 14px; }
+      .group-card h3 { margin-bottom: 10px; }
+      .student-grid { grid-template-columns: 1fr 1fr; gap: 7px; }
+      .student-grid .grid-input:nth-child(7) { grid-column: span 2; }
+      .grid-input { padding: 8px 6px; font-size: 13px; }
+
+      /* 任務配置：手機改成短卡片；任務內容以浮層顯示，不再把卡片往下拉長 */
+      #staffTable tr {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        padding: 12px;
+        margin-bottom: 10px;
+      }
+      #staffTable td { border-bottom: none !important; padding: 0 !important; min-width: 0; }
+      #staffTable td::before { display: none !important; }
+      #staffTable td:nth-child(1) { grid-column: 1 / 3; order: 1; }
+      #staffTable td:nth-child(2) { grid-column: 3 / 4; order: 2; }
+      #staffTable td:nth-child(3) {
+        display: none;
+        position: absolute;
+        left: 12px;
+        right: 12px;
+        top: 58px;
+        z-index: 20;
+        background: #ffffff;
+        border: 2px solid var(--primary);
+        border-radius: 14px;
+        padding: 10px !important;
+        box-shadow: var(--shadow-lg);
+      }
+      #staffTable tr.expanded td:nth-child(3) { display: block; }
+      #staffTable td:nth-child(4),
+      #staffTable td:nth-child(5),
+      #staffTable td:nth-child(6) { grid-column: span 1; order: 4; }
+      #staffTable td:nth-child(4)::before,
+      #staffTable td:nth-child(5)::before,
+      #staffTable td:nth-child(6)::before {
+        display: block !important;
+        font-size: 11px;
+        margin-bottom: 4px;
+        color: var(--text-muted);
+        font-weight: 900;
+        text-align: center;
+      }
+      #staffTable td:nth-child(4)::before { content: '老師1'; }
+      #staffTable td:nth-child(5)::before { content: '志工'; }
+      #staffTable td:nth-child(6)::before { content: '家長'; }
+      #staffTable td:nth-child(4) .small-input,
+      #staffTable td:nth-child(5) .small-input,
+      #staffTable td:nth-child(6) .small-input {
+        height: 38px;
+        text-align: center;
+        padding: 7px 4px;
+      }
+      #staffTable textarea { min-height: 92px !important; max-height: 120px; }
+
+      /* 設備補給：手機改兩欄，減少滑動長度 */
+      #equipmentGrid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
+      #equipmentGrid > div { padding: 9px 10px !important; gap: 8px !important; }
+      #equipmentGrid input[type="checkbox"] { width: 18px !important; height: 18px !important; }
+    }
+
+    @media (max-width: 480px) {
+      .tab-group { display: grid; grid-template-columns: 1fr 1fr; }
+      button.tab-btn { width: 100%; flex: none; padding: 9px 8px; font-size: 13px; }
+      .hero-map {
+        max-height: none;
+        height: auto;
+      }
+      #groupGrid.group-grid { grid-auto-columns: minmax(260px, 88vw); }
+      .student-grid { grid-template-columns: 1fr 1fr; }
+      .student-grid .grid-input:nth-child(7) { grid-column: span 2; }
+      .field > div[style*="display: flex"] { flex-direction: row !important; }
+      #equipmentGrid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+      #staffTable tr { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    .staff-photo-button {
+      width: 58px;
+      height: 44px;
+      padding: 0;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      background: #ffffff;
+      box-shadow: var(--shadow-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .staff-photo-button:hover { transform: translateY(-2px); }
+    .staff-photo-list {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+    .staff-photo-empty {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 58px;
+      min-height: 44px;
+      border: 1px dashed var(--border-color);
+      border-radius: 10px;
+      color: var(--text-muted);
+      background: #f8fafc;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .staff-photo-thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(15, 23, 42, 0.78);
+    }
+    .photo-lightbox.show { display: flex; }
+    .photo-lightbox img {
+      max-width: min(92vw, 1100px);
+      max-height: 86vh;
+      object-fit: contain;
+      border-radius: 12px;
+      background: #ffffff;
+      box-shadow: var(--shadow-lg);
+    }
+    .photo-lightbox button {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border-radius: 999px;
+      color: #ffffff;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(255,255,255,0.35);
+      box-shadow: none;
+      font-size: 20px;
+    }
+
+
+    /* ================= 📱 v8 手機版站點行程重新設計：短卡片 + 原比例縮圖 ================= */
+    @media (max-width: 768px) {
+      /* 手機版按鈕改用真正文字，不再依賴 ::after，避免 Google Sites / iframe 顯示不穩 */
+      .mobile-card-toggle::after,
+      tr.expanded .mobile-card-toggle::after,
+      .staff-task-toggle::after,
+      tr.expanded .staff-task-toggle::after {
+        content: none !important;
+      }
+
+      /* 站點行程整體：每站變成短摘要卡，不把照片與文字全部攤開 */
+      #stationBody tr {
+        display: grid !important;
+        grid-template-columns: 88px minmax(0, 1fr);
+        grid-template-areas:
+          "photo station"
+          "time time"
+          "actions actions"
+          "detail detail";
+        gap: 10px 12px;
+        padding: 12px !important;
+        margin-bottom: 10px !important;
+        border-radius: 16px !important;
+        align-items: start;
+      }
+
+      #stationBody td {
+        display: block !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        border-bottom: none !important;
+        padding: 0 !important;
+      }
+
+      #stationBody td:nth-child(2) {
+        grid-area: station;
+        order: initial !important;
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+          "title button"
+          "actions actions";
+        column-gap: 8px;
+        align-items: center;
+      }
+
+      #stationBody td:nth-child(1) {
+        grid-area: time;
+        order: initial !important;
+      }
+
+      #stationBody td:nth-child(3) {
+        grid-area: detail;
+        order: initial !important;
+        display: none !important;
+      }
+
+      #stationBody tr.expanded td:nth-child(3) {
+        display: block !important;
+      }
+
+      #stationBody td:nth-child(2) strong {
+        grid-area: title;
+        font-size: 16px !important;
+        line-height: 1.25 !important;
+        margin: 0 !important;
+        color: var(--text-main) !important;
+        word-break: keep-all;
+      }
+
+      #stationBody .station-detail-toggle {
+        grid-area: button;
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        margin: 0 !important;
+        min-height: 32px;
+        padding: 6px 12px;
+        white-space: nowrap;
+      }
+
+      /* 圖片不再拉長裁切：固定縮圖框，object-fit: contain 讓照片看得到原貌 */
+      #stationBody .route-photo {
+        grid-area: photo;
+        display: block !important;
+        width: 88px !important;
+        height: 66px !important;
+        aspect-ratio: 4 / 3;
+        object-fit: contain !important;
+        object-position: center !important;
+        background: #f8fafc;
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        margin: 0 !important;
+      }
+
+      /* 因為 img 在第二個 td 裡，手機版用 contents 讓它能進入 tr grid 的 photo 區 */
+      #stationBody td:nth-child(2) {
+        display: contents !important;
+      }
+
+      #stationBody td:nth-child(2) strong { grid-area: station; align-self: start; padding-right: 58px; }
+      #stationBody .station-detail-toggle { grid-area: station; justify-self: end; align-self: start; }
+      #stationBody .route-photo { grid-area: photo; }
+
+      #stationBody .btn-row {
+        grid-area: actions;
+        display: none !important;
+        height: auto !important;
+        margin-top: 8px !important;
+        gap: 8px;
+      }
+
+      #stationBody tr.expanded .btn-row {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr;
+      }
+
+      #stationBody .upload-btn,
+      #stationBody .estimate-pill {
+        display: flex !important;
+        min-height: 34px;
+        font-size: 12px;
+      }
+
+      #stationBody .small-input {
+        width: 100% !important;
+        text-align: center !important;
+        font-size: 14px !important;
+        padding: 7px 10px !important;
+        border-radius: 10px !important;
+      }
+
+      #stationBody td:nth-child(1) > div[style*="background"] {
+        margin-top: 6px !important;
+        padding: 7px 8px !important;
+        gap: 6px !important;
+        border-radius: 10px !important;
+      }
+
+      #stationBody td:nth-child(1) > div[style*="background"] > div {
+        font-size: 12px !important;
+      }
+
+      #stationBody textarea {
+        min-height: 74px !important;
+        max-height: 110px !important;
+        height: 86px !important;
+        font-size: 13px !important;
+        padding: 9px !important;
+        line-height: 1.45 !important;
+      }
+
+      /* 任務配置：確保點開後真的看到「關閉」，並讓三個人員欄位完全對稱 */
+      #staffTable .staff-task-toggle {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        min-width: 54px;
+        margin-top: 8px !important;
+      }
+
+      #staffTable td:nth-child(4),
+      #staffTable td:nth-child(5),
+      #staffTable td:nth-child(6) {
+        display: flex !important;
+        flex-direction: column;
+        justify-content: stretch;
+      }
+
+      #staffTable td:nth-child(4) .small-input,
+      #staffTable td:nth-child(5) .small-input,
+      #staffTable td:nth-child(6) .small-input {
+        width: 100% !important;
+        min-width: 0 !important;
+      }
+
+
+      /* v9：任務按鈕改成真正文字層，並固定在任務浮層上方，避免展開後被浮層蓋住 */
+      #staffTable .staff-task-toggle {
+        position: relative !important;
+        z-index: 50 !important;
+        min-width: 64px !important;
+        color: var(--primary-dark) !important;
+        background: var(--secondary) !important;
+      }
+
+      #staffTable tr.expanded .staff-task-toggle {
+        background: var(--primary-dark) !important;
+        color: #ffffff !important;
+      }
+
+      #staffTable .staff-task-toggle .staff-task-label {
+        display: inline-block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        color: inherit !important;
+        font-size: 12px !important;
+        font-weight: 900 !important;
+        line-height: 1 !important;
+      }
+
+      #staffTable td:nth-child(3) {
+        top: 86px !important;
+      }
+    }
+
+    @media (max-width: 480px) {
+      #stationBody tr {
+        grid-template-columns: 78px minmax(0, 1fr);
+        gap: 8px 10px;
+        padding: 10px !important;
+      }
+      #stationBody .route-photo {
+        width: 78px !important;
+        height: 58px !important;
+      }
+      #stationBody td:nth-child(2) strong,
+      #stationBody td:nth-child(2) strong[style] {
+        font-size: 15px !important;
+        padding-right: 54px;
+      }
+      #stationBody .station-detail-toggle {
+        min-height: 30px;
+        padding: 5px 10px;
+        font-size: 12px;
+      }
+    }
+
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="header-content">
+        <img class="hero-map" src="https://lh3.googleusercontent.com/d/1VFZCgqfy6B5ReEa4_4eEyZxFbyfxRxkk" alt="博嘉實小踩動未來單車行 - 手繪路線圖">
+        
+        <div class="top-actions">
+          <div class="tab-group unified-toolbar" role="navigation" aria-label="主要功能列">
+            <button class="tab-btn active" onclick="window.switchTab('tab-schedule')"><i class="ph-bold ph-clock"></i> 站點行程表</button>
+            <button class="tab-btn" onclick="window.switchTab('tab-groups')"><i class="ph-bold ph-users"></i> 師生分組</button>
+            <button class="tab-btn" onclick="window.switchTab('tab-staff')"><i class="ph-bold ph-wrench"></i> 任務與設備</button>
+            <button class="tab-btn print-tab" onclick="window.handlePrint()"><i class="ph-bold ph-printer"></i> 列印 / PDF</button>
+          </div>
+
+          <span id="autoSaveStatus" style="display:inline-flex; align-items:center; gap:6px; color:white; font-size:13px; opacity:0.9; font-weight:700;">
+             <i class="ph-bold ph-spinner-gap spin"></i> 雲端載入中...
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="tab-schedule" class="card tab-content active">
+      <div class="card-header">
+        <h2 class="card-title"><i class="ph-fill ph-clock"></i> 站點行程表</h2>
+        <span class="badge green"><i class="ph ph-users-three"></i> 雲端即時同步</span>
+      </div>
+      <div class="speed-dashboard">
+          <div style="width: 100%; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+              <div><i class="ph-fill ph-bicycle"></i> 預估車速：<input type="number" id="rideSpeed" class="speed-input" value="12" min="5" max="30" data-save="global-speed"> km/h <span style="font-size: 11px; font-weight: normal; color: var(--text-muted);">(依木柵出發時間動態推算)</span></div>
+              <div style="display: flex; gap: 16px; font-size: 12px;">
+                  <span id="totalTimeDisplay"><i class="ph-fill ph-clock"></i> -- 分</span>
+                  <span id="totalDistDisplay"><i class="ph-fill ph-path"></i> -- km</span>
+              </div>
+          </div>
+      </div>
+      <div class="card-body" style="padding: 0;">
+        <div class="table-container">
+          <table style="width: 100%;">
+            <thead>
+              <tr>
+                <th style="width: 25%">時間區段</th>
+                <th style="width: 35%">站點與實景</th>
+                <th style="width: 40%">重要事項</th>
+              </tr>
+            </thead>
+            <tbody id="stationBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-groups" class="card tab-content">
+      <div class="card-header">
+        <h2 class="card-title"><i class="ph-fill ph-users"></i> 師生分組</h2>
+      </div>
+      <div class="card-body">
+        <div class="group-grid" id="groupGrid"></div>
+      </div>
+    </section>
+
+    <div id="tab-staff" class="tab-content">
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title"><i class="ph-fill ph-users-four"></i> 任務配置</h2>
+        </div>
+        <div class="card-body" style="padding: 0;">
+          <div class="table-container">
+            <table id="staffTable" style="width: 100%;">
+              <thead>
+                <tr>
+                  <th style="width: 140px; text-align: center;">組別</th>
+                  <th style="width: 90px; text-align: center;">照片</th>
+                  <th>任務內容</th>
+                  <th style="width: 110px">老師</th>
+                  <th style="width: 110px">志工</th>
+                  <th style="width: 110px">家長</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title"><i class="ph-fill ph-package"></i> 設備與補給</h2>
+        </div>
+        <div class="card-body">
+          <div id="equipmentGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px;"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toastMsg" class="toast-container"><i class="ph-fill ph-info"></i> <span id="toastText"></span></div>
+  <div id="photoLightbox" class="photo-lightbox" onclick="window.closeStaffPhoto(event)">
+    <button type="button" aria-label="關閉照片" onclick="window.closeStaffPhoto(event)"><i class="ph-bold ph-x"></i></button>
+    <img id="photoLightboxImg" alt="放大照片">
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getFirestore, doc, setDoc, onSnapshot, collection, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCxNfpGqCO-qFbt4nDLhGq9bOVQjHwBf_0",
+      authDomain: "bojiabike-c6b6c.firebaseapp.com",
+      projectId: "bojiabike-c6b6c",
+      storageBucket: "bojiabike-c6b6c.firebasestorage.app",
+      messagingSenderId: "616534396645",
+      appId: "1:616534396645:web:378681905eca9681df0e0c"
+    };
+
+    const stations = [
+      { id: "bojia", name: "博嘉實小半戶外球場", time: "08:00-08:45", type: "集合", supply: "• 集合報到\n• 行前說明\n• 校長勉勵" },
+      { id: "muzha", name: "木柵捷運站 YouBike", time: "09:00-09:15", type: "租車", supply: "• 租借 YouBike\n• 調整坐墊與車況" },
+      { id: "baoqiao", name: "寶橋水站", time: "", type: "水站", supply: "• 飲水補給\n• 上廁所" },
+      { id: "jingfu", name: "景福供給站", time: "", type: "中繼", supply: "• 飲水補給\n• 發放鹽糖" },
+      { id: "machangding", name: "馬場町公園", time: "", type: "中繼", supply: "• 飲水補給\n• 全員點名" },
+      { id: "guangfu", name: "光復橋下水站", time: "", type: "水站", supply: "• 飲水補給\n• 集中垃圾" },
+      { id: "finish", name: "大稻埕站", time: "", type: "終點", supply: "• 歸還車輛\n• 最終點名" }
+    ];
+
+    const routeSegments = [
+      { id: "w1", from: "bojia", to: "muzha", mode: "walk", distanceKm: 0.9 },
+      { id: "b1", from: "muzha", to: "baoqiao", mode: "bike", distanceKm: 4.8 },
+      { id: "b2", from: "baoqiao", to: "jingfu", mode: "bike", distanceKm: 5.2 },
+      { id: "b3", from: "jingfu", to: "machangding", mode: "bike", distanceKm: 3.3 },
+      { id: "b4", from: "machangding", to: "guangfu", mode: "bike", distanceKm: 2.8 },
+      { id: "b5", from: "guangfu", to: "finish", mode: "bike", distanceKm: 4.5 }
+    ];
+
+    const staffRoles = [
+      { role: "世新大學站", photos: ["世新01.jpg", "世新02.jpg"], task: "負責世新站醫護與補給。" },
+      { role: "公館景福站", photos: ["公館景福站01.jpg", "公館景福站02.jpg"], task: "負責公館站醫護與補給。" },
+      { role: "馬場町公園站", photos: ["馬場町公園站01.jpg", "馬場町公園站02.jpg"], task: "負責馬場町公園站醫護、補給與點名。" },
+      { role: "大稻埕終點", photos: ["大01.jpg", "大02.jpg"], task: "負責終點點名與撤收。" },
+      { role: "機動維安組", photos: [], task: "路線巡視與學生維安。" }
+    ];
+
+    const groupDefault = [
+      { group: "第 1 組", position: "前導1" }, { group: "第 2 組", position: "前導2" },
+      { group: "第 3 組", position: "中段" }, { group: "第 4 組", position: "中段" },
+      { group: "第 5 組", position: "壓陣1" }, { group: "第 6 組", position: "壓陣2" }
+    ];
+
+    const equipmentDefault = [
+      "內胎", "打氣筒", "寶礦力水得", "鹽錠",
+      "義美羊羹", "垃圾袋", "安全帽籃子", "",
+      "", "", "", ""
+    ];
+
+    function getPlaceholder(name) {
+      const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='300' height='150' viewBox='0 0 300 150'><rect width='300' height='150' fill='#f8fafc'/><text x='50%' y='50%' text-anchor='middle' font-size='14' font-family='sans-serif' fill='#94a3b8'>${name}</text></svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    let db;
+    let currentData = {};
+    let photoData = {}; 
+    let saveTimer; 
+
+    window.switchTab = (tabId) => {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        
+        document.getElementById(tabId).classList.add('active');
+        document.querySelector(`.tab-btn[onclick*="${tabId}"]`).classList.add('active');
+    };
+
+
+    window.toggleStaffTask = (button) => {
+        const row = button.closest('tr');
+        if (!row) return;
+        const isOpen = row.classList.toggle('expanded');
+        const label = button.querySelector('.staff-task-label');
+        if (label) label.textContent = isOpen ? '關閉' : '任務';
+        button.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    };
+
+    window.openStaffPhoto = (src, alt) => {
+        const lightbox = document.getElementById('photoLightbox');
+        const img = document.getElementById('photoLightboxImg');
+        if (!lightbox || !img || !src) return;
+        img.src = src;
+        img.alt = alt || '放大照片';
+        lightbox.classList.add('show');
+    };
+
+    window.closeStaffPhoto = (event) => {
+        if (event) event.stopPropagation();
+        const lightbox = document.getElementById('photoLightbox');
+        const img = document.getElementById('photoLightboxImg');
+        if (!lightbox) return;
+        lightbox.classList.remove('show');
+        if (img) img.removeAttribute('src');
+    };
+
+    window.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') window.closeStaffPhoto();
+    });
+
+    window.addEventListener('beforeprint', () => {
+        document.querySelectorAll('textarea').forEach(el => {
+            el.dataset.origHeight = el.style.height; 
+            el.style.height = 'auto'; 
+            el.style.height = (el.scrollHeight + 10) + 'px'; 
+        });
+    });
+
+    window.addEventListener('afterprint', () => {
+        document.querySelectorAll('textarea').forEach(el => {
+            if (el.dataset.origHeight) {
+                el.style.height = el.dataset.origHeight; 
+            }
+        });
+    });
+
+    // 🚀 重新開啟 Toast 提示，並在 Google Sites iframe 環境提供更安全的列印觸發方式
+    window.showToast = (msg) => {
+        const t = document.getElementById("toastMsg");
+        if(t){
+           document.getElementById("toastText").innerText = msg;
+           t.classList.add("show");
+           setTimeout(() => t.classList.remove("show"), 3500);
+        }
+    }
+
+    function syncFormValuesForPrint(root = document) {
+        root.querySelectorAll('input').forEach(input => {
+            if (input.type === 'checkbox') {
+                if (input.checked) input.setAttribute('checked', 'checked');
+                else input.removeAttribute('checked');
+            } else if (input.type !== 'file') {
+                input.setAttribute('value', input.value || '');
+            }
+        });
+
+        root.querySelectorAll('textarea').forEach(textarea => {
+            textarea.textContent = textarea.value || '';
+        });
+
+        root.querySelectorAll('select').forEach(select => {
+            Array.from(select.options).forEach(option => {
+                if (option.selected) option.setAttribute('selected', 'selected');
+                else option.removeAttribute('selected');
+            });
+        });
+    }
+
+    function escapePrintHtml(value) {
+        return String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    function normalizePrintText(value) {
+        return escapePrintHtml(value || '').replace(/\n/g, '<br>');
+    }
+
+    function getPrintValue(el) {
+        if (!el) return '';
+        if (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT') return el.value || '';
+        return el.textContent || '';
+    }
+
+    function buildCompactPrintHtml() {
+        syncFormValuesForPrint(document);
+
+        const generatedAt = new Date().toLocaleString('zh-TW', {
+            month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
+        });
+
+        const heroImg = document.querySelector('.hero-map')?.getAttribute('src') || '';
+        const totalTime = document.getElementById('totalTimeDisplay')?.textContent?.trim() || '';
+        const totalDist = document.getElementById('totalDistDisplay')?.textContent?.trim() || '';
+        const rideSpeed = document.getElementById('rideSpeed')?.value || '';
+
+        const scheduleRows = Array.from(document.querySelectorAll('#stationBody tr')).map((tr, index) => {
+            const cells = tr.querySelectorAll('td');
+            const time = getPrintValue(cells[0]?.querySelector('[data-save^="st-"][data-save$="-t"]')) || getPrintValue(cells[0]).trim();
+            const station = cells[1]?.querySelector('strong')?.textContent?.trim() || '';
+            const img = cells[1]?.querySelector('.route-photo')?.getAttribute('src') || '';
+            const distanceMatch = (cells[0]?.textContent || '').match(/距前站\s*([0-9.]+\s*km)/);
+            const nextMatch = (cells[1]?.textContent || '').match(/下一站約\s*([0-9]+\s*分)/);
+            const restInput = cells[0]?.querySelector('input[data-save^="st-rest-"]');
+            const rest = restInput ? `${restInput.value || '0'} 分` : '';
+            const note = getPrintValue(cells[2]?.querySelector('textarea')).trim();
+            const imgHtml = img ? `<img class="print-thumb" src="${escapePrintHtml(img)}" alt="${escapePrintHtml(station)}">` : '';
+            return `<tr>
+                <td class="center">${index + 1}</td>
+                <td class="time-cell">${escapePrintHtml(time)}</td>
+                <td><div class="station-cell">${imgHtml}<strong>${escapePrintHtml(station)}</strong></div></td>
+                <td class="center">${escapePrintHtml(distanceMatch ? distanceMatch[1] : '')}</td>
+                <td class="center">${escapePrintHtml(rest)}</td>
+                <td class="center">${escapePrintHtml(nextMatch ? nextMatch[1] : '')}</td>
+                <td>${normalizePrintText(note)}</td>
+            </tr>`;
+        }).join('');
+
+        const groupCards = Array.from(document.querySelectorAll('#groupGrid .group-card')).map(card => {
+            const title = card.querySelector('h3')?.textContent?.replace(/\s+/g, ' ').trim() || '';
+            const studentInputs = Array.from(card.querySelectorAll('.student-grid input'));
+            const studentRows = studentInputs.map((input, i) => {
+                const value = input.value?.trim() || '';
+                return `<div class="print-student-slot"><span>${i + 1}</span><b>${escapePrintHtml(value || '＿＿＿＿')}</b></div>`;
+            }).join('');
+            const peopleInputs = Array.from(card.querySelectorAll('.field:nth-of-type(2) input'));
+            const teacher = peopleInputs[0]?.value?.trim() || '＿＿＿＿';
+            const parent = peopleInputs[1]?.value?.trim() || '＿＿＿＿';
+            return `<div class="print-group-card">
+                <h3>${escapePrintHtml(title)}</h3>
+                <div class="print-student-list">${studentRows}</div>
+                <div class="print-companion-row">
+                    <div><strong>${escapePrintHtml(teacher)}</strong></div>
+                    <div><strong>${escapePrintHtml(parent)}</strong></div>
+                </div>
+            </div>`;
+        }).join('');
+
+        const staffRows = Array.from(document.querySelectorAll('#staffTable tbody tr')).map(tr => {
+            const cells = Array.from(tr.querySelectorAll('td'));
+            const role = cells[0]?.querySelector('.staff-role-label')?.textContent?.trim() || cells[0]?.textContent?.trim() || '';
+            const photos = Array.from(cells[1]?.querySelectorAll('img') || []).map(img => img.getAttribute('src')).filter(Boolean);
+            const task = getPrintValue(cells[2]?.querySelector('textarea')) || cells[2]?.textContent?.trim() || '';
+            const t1 = getPrintValue(cells[3]?.querySelector('input')) || '';
+            const t2 = getPrintValue(cells[4]?.querySelector('input')) || '';
+            const p1 = getPrintValue(cells[5]?.querySelector('input')) || '';
+            const photoHtml = photos.length
+                ? `<div class="print-staff-photos">${photos.map(photo => `<img class="print-staff-photo" src="${escapePrintHtml(photo)}" alt="${escapePrintHtml(role)}">`).join('')}</div>`
+                : '<span class="print-empty-photo">無照片</span>';
+            return `<tr>
+                <td>${escapePrintHtml(role)}</td>
+                <td class="center">${photoHtml}</td>
+                <td>${normalizePrintText(task)}</td>
+                <td>${escapePrintHtml(t1)}</td>
+                <td>${escapePrintHtml(t2)}</td>
+                <td>${escapePrintHtml(p1)}</td>
+            </tr>`;
+        }).join('');
+
+        const equipmentItems = Array.from(document.querySelectorAll('#equipmentGrid > div')).map(div => {
+            const checked = div.querySelector('input[type="checkbox"]')?.checked;
+            const text = Array.from(div.querySelectorAll('input')).find(input => input.type !== 'checkbox')?.value?.trim() || '＿＿＿＿';
+            return `<div class="print-eq-item"><span>${checked ? '☑' : '☐'}</span>${escapePrintHtml(text)}</div>`;
+        }).join('');
+
+        const printCss = `
+            @page { size: A4 landscape; margin: 6mm; }
+            * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            html, body { margin: 0; padding: 0; background: #fff; color: #111827; font-family: 'Noto Sans TC', 'Microsoft JhengHei', Arial, sans-serif; font-size: 12pt; line-height: 1.18; }
+            body { padding: 0; }
+            .print-page { width: 285mm; height: 198mm; min-height: 198mm; break-after: page; page-break-after: always; overflow: hidden; }
+            .print-page:last-child { break-after: auto; page-break-after: auto; }
+            .map-only-page { display: flex; align-items: center; justify-content: center; padding: 0; background: #fff; }
+            .print-map-full { width: 100%; height: 100%; object-fit: contain; object-position: center; display: block; border: none; background: #fff; }
+            .print-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; border-bottom: 2px solid #0f172a; padding-bottom: 4mm; margin-bottom: 4mm; }
+            .print-title { margin: 0; font-size: 18pt; font-weight: 900; letter-spacing: .04em; color: #0f172a; line-height: 1.1; }
+            .print-meta { font-size: 12pt; color: #475569; text-align: right; white-space: nowrap; line-height: 1.2; }
+
+            /* 第二頁：站點行程表。第一頁已改為整頁路線圖。 */
+            .schedule-page { display: flex; flex-direction: column; }
+            .schedule-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; margin-bottom: 3mm; }
+            .summary-box { border: 1px solid #cbd5e1; border-radius: 6px; padding: 2.3mm 3mm; background: #f8fafc; display: flex; align-items: center; justify-content: space-between; gap: 3mm; }
+            .summary-box b { display: block; font-size: 12pt; color: #64748b; }
+            .summary-box span { font-size: 15pt; font-weight: 900; color: #0369a1; line-height: 1.1; }
+
+            h2 { font-size: 14pt; margin: 0 0 2.5mm; padding: 1.5mm 2.5mm; background: #e0f2fe; color: #075985; border-left: 4px solid #0284c7; line-height: 1.1; }
+            table { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 0; }
+            th, td { border: 1px solid #cbd5e1; padding: 1.6mm 2mm; vertical-align: middle; word-break: break-word; font-size: 12pt; line-height: 1.16; }
+            th { background: #e5e7eb; font-weight: 900; color: #111827; text-align: center; }
+            .center { text-align: center; }
+            .time-cell { font-weight: 800; color: #0f172a; text-align: center; }
+            .station-cell { display: flex; align-items: center; gap: 2mm; }
+            .station-cell strong { font-size: 12pt; color: #075985; line-height: 1.1; }
+            .print-thumb { width: 18mm; height: 13mm; object-fit: contain; border-radius: 3px; border: 1px solid #cbd5e1; flex: 0 0 auto; background: #fff; }
+            .schedule-table th:nth-child(1) { width: 4%; }
+            .schedule-table th:nth-child(2) { width: 12%; }
+            .schedule-table th:nth-child(3) { width: 21%; }
+            .schedule-table th:nth-child(4) { width: 8%; }
+            .schedule-table th:nth-child(5) { width: 8%; }
+            .schedule-table th:nth-child(6) { width: 8%; }
+            .schedule-table th:nth-child(7) { width: 39%; }
+            .schedule-table td { min-height: 11mm; }
+
+            /* 第二頁：師生分組滿版一頁，文字 12pt 以上 */
+            .group-page { display: flex; flex-direction: column; }
+            .group-page .print-header { flex: 0 0 auto; }
+            .group-page h2 { flex: 0 0 auto; margin-bottom: 3mm; }
+            .print-group-grid { flex: 1 1 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 3mm; min-height: 0; height: 164mm; overflow: visible; }
+            .print-group-card { border: 1.4px solid #94a3b8; border-radius: 8px; padding: 3mm; break-inside: avoid; page-break-inside: avoid; background: #fff; display: flex; flex-direction: column; min-height: 0; overflow: visible; }
+            .print-group-card h3 { margin: 0 0 2.5mm; font-size: 14pt; color: #0369a1; border-bottom: 1px dashed #94a3b8; padding-bottom: 2mm; display: flex; justify-content: space-between; align-items: center; line-height: 1.1; }
+            .print-student-list { flex: 1 1 auto; display: grid; grid-template-rows: repeat(7, minmax(0, 1fr)); gap: 1.2mm; margin: 0 0 2mm; min-height: 0; }
+            .print-student-slot { border: 1px solid #d1d5db; border-radius: 5px; display: grid; grid-template-columns: 9mm minmax(0, 1fr); align-items: center; min-height: 7mm; background: #f8fafc; overflow: hidden; }
+            .print-student-slot span { height: 100%; display: flex; align-items: center; justify-content: center; background: #e0f2fe; color: #0369a1; font-size: 12pt; font-weight: 900; border-right: 1px solid #d1d5db; }
+            .print-student-slot b { padding: 1mm 2mm; font-size: 12pt; font-weight: 800; color: #111827; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .print-companion-row { flex: 0 0 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2mm; align-items: stretch; }
+            .print-companion-row div { border: 1px solid #cbd5e1; border-radius: 5px; padding: 1.5mm 2mm; display: flex; align-items: center; justify-content: center; min-height: 11mm; overflow: visible; }
+            .print-companion-row strong { font-size: 12pt; color: #111827; font-weight: 900; line-height: 1.12; white-space: normal; overflow: visible; overflow-wrap: anywhere; word-break: break-word; text-align: center; }
+
+            /* 第三頁：任務與設備滿版一頁，文字 12pt 以上 */
+            .staff-page { display: flex; flex-direction: column; }
+            .staff-page .print-header { flex: 0 0 auto; }
+            .staff-full-layout { flex: 1 1 auto; display: grid; grid-template-rows: 1.34fr .88fr; gap: 3mm; min-height: 164mm; }
+            .print-section-title { font-size: 14pt; margin: 0 0 2.5mm; padding: 1.5mm 2.5mm; background: #e0f2fe; color: #075985; border-left: 4px solid #0284c7; line-height: 1.1; }
+            .print-staff-section, .print-equipment-section { display: flex; flex-direction: column; min-height: 0; }
+            .staff-table { flex: 1 1 auto; height: 100%; }
+            .staff-table th:nth-child(1) { width: 15%; }
+            .staff-table th:nth-child(2) { width: 11%; }
+            .staff-table th:nth-child(3) { width: 35%; }
+            .staff-table th:nth-child(4), .staff-table th:nth-child(5), .staff-table th:nth-child(6) { width: 13%; }
+            .staff-table th { font-size: 12pt; }
+            .staff-table td { font-size: 12pt; padding: 2mm 2.2mm; }
+            .staff-table tbody tr { height: 18.5%; }
+            .print-staff-photos { display: flex; justify-content: center; gap: 1.5mm; flex-wrap: wrap; }
+            .print-staff-photo { width: 18mm; height: 13mm; object-fit: cover; border-radius: 3px; border: 1px solid #cbd5e1; display: block; }
+            .print-empty-photo { color: #94a3b8; font-weight: 800; font-size: 10pt; }
+            .print-eq-grid { flex: 1 1 auto; display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 1fr; gap: 2.5mm; margin-top: 0; }
+            .print-eq-item { border: 1.2px solid #cbd5e1; border-radius: 7px; padding: 2mm 2.5mm; font-size: 12pt; font-weight: 800; display: flex; gap: 2mm; align-items: center; min-height: 11mm; background: #f8fafc; }
+            .print-eq-item span { font-size: 14pt; color: #0369a1; font-weight: 900; }
+            .print-note { display: none !important; }
+            @media print {
+                .print-page { break-after: page; page-break-after: always; }
+                .print-page:last-child { break-after: auto; page-break-after: auto; }
+            }
+        `;
+        return `<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title></title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>${printCss}</style>
+</head>
+<body>
+<section class="print-page map-only-page">
+  ${heroImg ? `<img class="print-map-full" src="${escapePrintHtml(heroImg)}" alt="路線圖">` : '<div style="font-size:18pt;font-weight:900;">未找到路線圖</div>'}
+</section>
+
+<section class="print-page schedule-page">
+  <div class="print-header">
+    <h1 class="print-title">站點行程表</h1>
+    <div class="print-meta">列印版｜${escapePrintHtml(generatedAt)}<br>建議：A4 橫式、縮放 100%、背景圖形開啟</div>
+  </div>
+  <div class="schedule-summary">
+    <div class="summary-box"><b>預估車速</b><span>${escapePrintHtml(rideSpeed)} km/h</span></div>
+    <div class="summary-box"><b>騎乘時間</b><span>${escapePrintHtml(totalTime.replace(/騎乘約\s*/, ''))}</span></div>
+    <div class="summary-box"><b>路線總長</b><span>${escapePrintHtml(totalDist.replace(/全程\s*/, ''))}</span></div>
+  </div>
+  <h2>一、站點行程表</h2>
+  <table class="schedule-table">
+    <thead><tr><th>序</th><th>時間</th><th>站點</th><th>距前站</th><th>停留</th><th>下站</th><th>重要事項</th></tr></thead>
+    <tbody>${scheduleRows}</tbody>
+  </table>
+</section>
+
+<section class="print-page group-page">
+  <div class="print-header">
+    <h1 class="print-title">師生分組</h1>
+    <div class="print-meta">踩動未來單車行</div>
+  </div>
+  <h2>二、師生分組表</h2>
+  <div class="print-group-grid">${groupCards}</div>
+</section>
+
+<section class="print-page staff-page">
+  <div class="print-header">
+    <h1 class="print-title">任務配置與設備補給</h1>
+    <div class="print-meta">踩動未來單車行</div>
+  </div>
+  <div class="staff-full-layout">
+    <div class="print-staff-section">
+      <h2 class="print-section-title">三、任務配置</h2>
+      <table class="staff-table">
+        <thead><tr><th>組別</th><th>照片</th><th>任務內容</th><th>老師 1</th><th>志工</th><th>家長</th></tr></thead>
+        <tbody>${staffRows}</tbody>
+      </table>
+    </div>
+    <div class="print-equipment-section">
+      <h2 class="print-section-title">四、設備與補給</h2>
+      <div class="print-eq-grid">${equipmentItems}</div>
+    </div>
+  </div>
+</section>
+<script>
+window.addEventListener('load', function() {
+  setTimeout(function() {
+    window.focus();
+    window.print();
+  }, 650);
+});
+window.addEventListener('afterprint', function() {
+  setTimeout(function() { try { window.close(); } catch(e) {} }, 300);
+});
+<\/script>
+</body>
+</html>`;
+    }
+
+    function printHtmlViaHiddenIframe(html) {
+        const oldFrame = document.getElementById('compactPrintFrame');
+        if (oldFrame) oldFrame.remove();
+        const frame = document.createElement('iframe');
+        frame.id = 'compactPrintFrame';
+        frame.style.position = 'fixed';
+        frame.style.right = '0';
+        frame.style.bottom = '0';
+        frame.style.width = '1px';
+        frame.style.height = '1px';
+        frame.style.border = '0';
+        frame.style.opacity = '0';
+        document.body.appendChild(frame);
+        const doc = frame.contentWindow.document;
+        doc.open();
+        doc.write(html);
+        doc.close();
+        frame.onload = () => {
+            setTimeout(() => {
+                try {
+                    frame.contentWindow.focus();
+                    frame.contentWindow.print();
+                } catch (e) {
+                    console.error('iframe 列印失敗:', e);
+                    window.showToast('⚠️ Google Sites 可能阻擋內嵌列印，請用「在新分頁開啟」後再列印。');
+                }
+            }, 500);
+        };
+    }
+
+    window.handlePrint = () => {
+        const html = buildCompactPrintHtml();
+        window.showToast('🖨️ 正在開啟 4 頁滿版列印版...');
+
+        // Google Sites 內嵌 iframe 常見問題：直接 window.print() 會印到外層或被阻擋。
+        // 因此優先用使用者點擊事件同步開新視窗；若被阻擋，再用隱藏 iframe 備援。
+        let printWindow = null;
+        try {
+            printWindow = window.open('about:blank', '_blank');
+        } catch (e) {
+            printWindow = null;
+        }
+
+        if (printWindow) {
+            printWindow.document.open();
+            printWindow.document.write(html);
+            printWindow.document.close();
+            return;
+        }
+
+        printHtmlViaHiddenIframe(html);
+    }
+
+    window.handlePhotoUpload = (stationId, file) => {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+          const img = new Image();
+          img.onload = async () => {
+              const canvas = document.createElement('canvas');
+              const MAX = 600;
+              let w = img.width, h = img.height;
+              if (w > h && w > MAX) { h *= MAX/w; w = MAX; } else if (h > MAX) { w *= MAX/h; h = MAX; }
+              canvas.width = w; canvas.height = h;
+              canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+              const dataUrl = canvas.toDataURL('image/jpeg', 0.6);
+              
+              photoData[stationId] = dataUrl; 
+              document.querySelectorAll(`[data-station-photo="${stationId}"]`).forEach(el => el.src = dataUrl);
+              
+              if (db) await setDoc(doc(db, 'bikePhotos', stationId), { data: dataUrl });
+              window.showToast("📸 實景照片已同步至雲端");
+          };
+          img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    window.save = () => {
+        document.querySelectorAll("[data-save]").forEach(el => {
+            currentData[el.dataset.save] = el.type === 'checkbox' ? el.checked : el.value;
+        });
+        
+        const statusEl = document.getElementById("autoSaveStatus");
+        if (statusEl) statusEl.innerHTML = '<i class="ph-bold ph-spinner-gap spin"></i> 儲存中...';
+
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(async () => {
+            if (db) {
+                try {
+                    await setDoc(doc(db, 'bikeTrip', 'state'), currentData);
+                    if (statusEl) statusEl.innerHTML = '<i class="ph-fill ph-cloud-check"></i> 已同步';
+                } catch (error) {
+                    console.error("Firebase 儲存失敗:", error);
+                    if (statusEl) statusEl.innerHTML = '<i class="ph-fill ph-warning-circle" style="color:var(--danger)"></i> 同步失敗 (無權限)';
+                }
+            }
+        }, 3000);
+    }
+
+    function render() {
+      const activeEl = document.activeElement;
+      const focusedId = activeEl ? (activeEl.getAttribute("data-save") || activeEl.id) : null;
+      let selectionStart = null, selectionEnd = null;
+      if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA')) {
+        try { selectionStart = activeEl.selectionStart; selectionEnd = activeEl.selectionEnd; } catch(e) {}
+      }
+
+      const speed = parseFloat(document.getElementById("rideSpeed").value) || 12;
+      let totalDist = 0, totalRideMins = 0;
+      
+      const muzhaTimeInput = currentData['st-1-t'] !== undefined ? currentData['st-1-t'] : stations[1].time;
+      let curMins = 9 * 60 + 15; 
+      if (muzhaTimeInput) {
+          const timeMatches = [...muzhaTimeInput.matchAll(/(\d{1,2}):(\d{2})/g)];
+          if (timeMatches.length > 0) {
+              const lastMatch = timeMatches[timeMatches.length - 1]; 
+              curMins = parseInt(lastMatch[1], 10) * 60 + parseInt(lastMatch[2], 10);
+          }
+      }
+
+      const results = {};
+
+      routeSegments.forEach(seg => {
+        totalDist += seg.distanceKm;
+        
+        let mins;
+        if (seg.mode === "walk") {
+            mins = Math.max(5, Math.round(((seg.distanceKm/4)*60)/5)*5);
+        } else {
+            mins = Math.max(5, Math.round(((seg.distanceKm/speed)*60)/5)*5);
+            totalRideMins += mins;
+            
+            if (!results[seg.from]) results[seg.from] = {};
+            results[seg.from].next = mins; 
+        }
+
+        if (!results[seg.to]) results[seg.to] = {};
+        results[seg.to].distance = seg.distanceKm;
+
+        if (seg.mode === "walk") return;
+
+        const arr = curMins + mins;
+        
+        const sIndex = stations.findIndex(s => s.id === seg.to);
+        let defaultRest = (seg.to === 'finish' ? 15 : 10);
+        let restMins = currentData[`st-rest-${sIndex}`] !== undefined ? parseInt(currentData[`st-rest-${sIndex}`], 10) : defaultRest;
+        if (isNaN(restMins)) restMins = defaultRest;
+
+        const dep = arr + restMins;
+        
+        results[seg.to].time = `${Math.floor(arr/60).toString().padStart(2,'0')}:${(arr%60).toString().padStart(2,'0')}–${Math.floor(dep/60).toString().padStart(2,'0')}:${(dep%60).toString().padStart(2,'0')}`;
+        results[seg.to].calc = true; 
+        
+        curMins = dep;
+      });
+
+      document.getElementById("stationBody").innerHTML = stations.map((s, i) => {
+        const stationData = results[s.id] || {};
+        const actualTimeValue = stationData.calc ? stationData.time : (currentData[`st-${i}-t`] !== undefined ? currentData[`st-${i}-t`] : s.time);
+        const nextHtml = stationData.next ? `<div class="estimate-pill">下一站約 ${stationData.next} 分</div>` : '';
+        const isReadonly = stationData.calc ? 'readonly style="background:#e0f2fe; color:#0369a1;"' : '';
+        
+        let statsHtml = '';
+        if (stationData.distance || i > 0) {
+            let rows = [];
+            
+            if (stationData.distance) {
+                rows.push(`
+                    <div style="display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 800; color: #64748b;">
+                        <span style="display:flex; align-items:center; gap:4px;"><i class="ph-bold ph-path" style="color:#94a3b8;"></i> 距前站</span>
+                        <span style="color:#0284c7;">${stationData.distance} <small style="font-size:11px;">km</small></span>
+                    </div>
+                `);
+            }
+
+            if (i > 0) {
+                let label = "休息時間";
+                let icon = "ph-coffee";
+                let themeColor = "#10b981"; 
+                let lightBg = "#d1fae5";
+                
+                if (i === 1) { label = "租借整備"; icon = "ph-bicycle"; themeColor = "#0284c7"; lightBg = "#e0f2fe"; } 
+                if (i === stations.length - 1) { label = "終點停留"; icon = "ph-flag-checkered"; themeColor = "#f59e0b"; lightBg = "#fef3c7"; } 
+                
+                let diff = 0;
+                if (stationData.calc) {
+                    let defaultRest = (i === stations.length - 1 ? 15 : 10);
+                    diff = currentData[`st-rest-${i}`] !== undefined ? parseInt(currentData[`st-rest-${i}`], 10) : defaultRest;
+                    if (isNaN(diff)) diff = defaultRest;
+                } else {
+                    const timeStr = actualTimeValue.replace('–', '-');
+                    const parts = timeStr.split('-');
+                    if (parts.length === 2) {
+                        const t1 = parts[0].trim().split(':');
+                        const t2 = parts[1].trim().split(':');
+                        if (t1.length === 2 && t2.length === 2) {
+                            const m1 = parseInt(t1[0], 10)*60 + parseInt(t1[1], 10);
+                            const m2 = parseInt(t2[0], 10)*60 + parseInt(t2[1], 10);
+                            diff = m2 - m1;
+                            if (diff < 0) diff += 24 * 60; 
+                        }
+                    }
+                }
+
+                const inputHtml = `<input type="number" data-save="st-rest-${i}" value="${diff}" style="width: 44px; height: 26px; text-align: center; font-weight: 900; border: 2px solid ${themeColor}; border-radius: 4px; color: ${themeColor}; background: white; padding: 0; outline: none; font-size: 14px;" min="0">`;
+
+                rows.push(`
+                    <div style="display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 800; color: ${themeColor};">
+                        <span style="display:flex; align-items:center; gap:4px; background: ${lightBg}; padding: 4px 8px; border-radius: 6px;"><i class="ph-bold ${icon}"></i> ${label}</span>
+                        <div style="display:flex; align-items:center; gap:2px;">
+                            ${inputHtml}
+                            <span style="font-size: 12px;">分</span>
+                        </div>
+                    </div>
+                `);
+            }
+
+            if (rows.length > 0) {
+                statsHtml = `
+                <div style="background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 8px; padding: 10px; margin-top: 10px; display: flex; flex-direction: column; gap: 10px; box-shadow: inset 0 1px 2px rgba(0,0,0,0.02);">
+                    ${rows.join('<div style="height: 1px; background: #cbd5e1; opacity: 0.6;"></div>')}
+                </div>`;
+            }
+        }
+
+        const imgSrc = photoData[s.id] || getPlaceholder(s.name);
+        
+        return `<tr>
+          <td style="vertical-align: top;">
+            <input class="small-input" data-save="st-${i}-t" value="${actualTimeValue}" ${isReadonly} style="font-size: 15px; padding: 10px;">
+            ${statsHtml}
+          </td>
+          <td style="vertical-align: top;">
+            <strong style="font-size:15px; color:var(--primary); display:block; margin-bottom: 8px;">${s.name}</strong>
+            <button type="button" class="mobile-card-toggle station-detail-toggle" aria-label="顯示或收合站點細節" onclick="const row=this.closest('tr'); row.classList.toggle('expanded'); this.textContent = row.classList.contains('expanded') ? '收合' : '詳情';">詳情</button>
+            <img class="route-photo" data-station-photo="${s.id}" src="${imgSrc}">
+            <div class="btn-row">
+              <label class="upload-btn"><i class="ph ph-camera"></i> 更新照片<input type="file" style="display:none" onchange="window.handlePhotoUpload('${s.id}', this.files[0])"></label>
+              ${nextHtml}
+            </div>
+          </td>
+          <td style="vertical-align: top;"><textarea data-save="st-${i}-s" style="width: 100%; height: 236px; box-sizing: border-box; padding: 12px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: #f8fafc; font-size:14px; font-family: inherit; resize: vertical; line-height: 1.6;">${s.supply}</textarea></td>
+        </tr>`;
+      }).join("");
+
+      document.getElementById("groupGrid").innerHTML = groupDefault.map((g, i) => `
+        <div class="group-card">
+          <h3>${g.group} <span class="badge" style="background:#dcfce7; color:#15803d">${g.position}</span></h3>
+          <div class="field"><label><i class="ph ph-users"></i> 學生名單</label>
+            <div class="student-grid">${[1,2,3,4,5,6,7].map(n => `<input class="grid-input" data-save="g-${i}-s-${n}" placeholder="學生${n}">`).join("")}</div>
+          </div>
+          <div class="field"><label><i class="ph ph-user-circle"></i> 隨行人員</label>
+            <div style="display: flex; gap: 8px; width: 100%;">
+                <input class="grid-input" data-save="g-${i}-p1" placeholder="老師" style="flex:1;">
+                <input class="grid-input" data-save="g-${i}-p2" placeholder="家長" style="flex:1;">
+            </div>
+          </div>
+        </div>`).join("");
+
+      document.querySelector("#staffTable tbody").innerHTML = staffRoles.map((r, i) => `
+        <tr>
+          <td><div class="staff-role-label" style="background: var(--secondary); color: var(--primary-dark); font-weight: 900; padding: 8px; border-radius: 8px; text-align: center; box-shadow: inset 0 0 0 1px rgba(2,132,199,0.2); letter-spacing: 1px; font-size: 14px;">${r.role}</div><button type="button" class="mobile-card-toggle staff-task-toggle" aria-label="顯示或關閉任務內容" aria-expanded="false" onclick="window.toggleStaffTask(this)"><span class="staff-task-label">任務</span></button></td>
+          <td style="text-align: center;"><div class="staff-photo-list">${(r.photos || []).length ? r.photos.map((photo, photoIndex) => `<button type="button" class="staff-photo-button" aria-label="放大 ${r.role} 照片 ${photoIndex + 1}" onclick="window.openStaffPhoto('${photo}', '${r.role} 照片 ${photoIndex + 1}')"><img class="staff-photo-thumb" src="${photo}" alt="${r.role} 照片 ${photoIndex + 1}"></button>`).join("") : '<span class="staff-photo-empty">無照片</span>'}</div></td>
+          <td><textarea data-save="sf-${i}-tk" style="width: 100%; box-sizing: border-box; padding: 8px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: #f8fafc; min-height:50px; font-size:13px; font-family: inherit; resize: vertical; line-height: 1.5;">${r.task}</textarea></td>
+          <td><input class="small-input" data-save="sf-${i}-t1"></td>
+          <td><input class="small-input" data-save="sf-${i}-t2"></td>
+          <td><input class="small-input" data-save="sf-${i}-p1"></td>
+        </tr>`).join("");
+
+      document.getElementById("equipmentGrid").innerHTML = equipmentDefault.map((item, i) => `
+        <div style="display: flex; align-items: center; gap: 10px; background: #f8fafc; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border-color);">
+          <input type="checkbox" data-save="eq-cb-${i}" style="width: 20px; height: 20px; cursor: pointer; accent-color: var(--primary); flex-shrink: 0;">
+          <input class="small-input" data-save="eq-${i}" value="${item}" placeholder="自訂項目..." style="text-align: left; flex: 1; border: none; background: transparent; font-size: 14px; padding: 0;">
+        </div>
+      `).join("");
+
+      document.getElementById("totalTimeDisplay").innerHTML = `<i class="ph-fill ph-clock"></i> 騎乘約 ${totalRideMins} 分`;
+      document.getElementById("totalDistDisplay").innerHTML = `<i class="ph-fill ph-path"></i> 全程 ${totalDist.toFixed(1)} km`;
+      
+      document.querySelectorAll("[data-save]").forEach(el => {
+        if (el.type === 'checkbox') {
+            el.onchange = () => { window.save(); };
+        } else {
+            el.oninput = (e) => {
+                const saveKey = e.target.dataset.save;
+                
+                if (saveKey === "st-rest-1") {
+                    const newRest = parseInt(e.target.value, 10);
+                    if (!isNaN(newRest)) {
+                        const timeStr = (currentData['st-1-t'] || stations[1].time).replace('–', '-');
+                        const parts = timeStr.split('-');
+                        if (parts.length > 0) {
+                            const t1 = parts[0].trim().split(':');
+                            if (t1.length === 2) {
+                                const m1 = parseInt(t1[0], 10)*60 + parseInt(t1[1], 10);
+                                const depMins = m1 + newRest;
+                                const newDepStr = `${Math.floor(depMins/60).toString().padStart(2,'0')}:${(depMins%60).toString().padStart(2,'0')}`;
+                                currentData['st-1-t'] = `${parts[0].trim()}-${newDepStr}`;
+                                const tInput = document.querySelector('[data-save="st-1-t"]');
+                                if (tInput) tInput.value = currentData['st-1-t'];
+                            }
+                        }
+                    }
+                }
+
+                window.save(); 
+                if (saveKey === "st-1-t" || saveKey === "global-speed" || saveKey.startsWith("st-rest-")) {
+                    render();
+                }
+            };
+        }
+
+        if (el.hasAttribute('readonly')) return;
+
+        if (currentData[el.dataset.save] !== undefined) {
+            if (el.type === 'checkbox') {
+                el.checked = currentData[el.dataset.save];
+            } else {
+                el.value = currentData[el.dataset.save];
+            }
+        }
+      });
+
+      if (focusedId) {
+        const target = document.querySelector(`[data-save="${focusedId}"]`) || document.getElementById(focusedId);
+        if (target) {
+          target.focus();
+          if (selectionStart !== null && typeof target.setSelectionRange === 'function') {
+            try { target.setSelectionRange(selectionStart, selectionEnd); } catch(e){}
+          }
+        }
+      }
+    }
+
+    async function init() {
+      try {
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+
+        onSnapshot(doc(db, 'bikeTrip', 'state'), { includeMetadataChanges: true }, (snap) => { 
+            if(snap.exists()) { 
+                if (snap.metadata.hasPendingWrites) return; 
+
+                currentData = snap.data(); 
+
+                if (currentData["st-1-t"] && (currentData["st-1-t"].includes("09:30") || currentData["st-1-t"].includes("09:40"))) {
+                    currentData["st-1-t"] = "09:00-09:15";
+                    setDoc(doc(db, 'bikeTrip', 'state'), currentData); 
+                }
+
+                render(); 
+                document.getElementById("autoSaveStatus").innerHTML = '<i class="ph-fill ph-cloud-check"></i> 雲端即時同步中';
+            } else {
+                render(); 
+            }
+        }, (error) => {
+            console.error("Firestore 連線或權限錯誤:", error);
+            document.getElementById("autoSaveStatus").innerHTML = '<i class="ph-fill ph-warning-circle" style="color:var(--danger)"></i> 雲端無法連線 (無權限)';
+        });
+
+        onSnapshot(collection(db, 'bikePhotos'), (snap) => { 
+            snap.forEach(d => { 
+                photoData[d.id] = d.data().data; 
+                document.querySelectorAll(`[data-station-photo="${d.id}"]`).forEach(el => el.src = d.data().data); 
+            }); 
+        });
+      } catch(e) { 
+          console.error("Firebase 初始化失敗:", e);
+          render(); 
+          document.getElementById("autoSaveStatus").innerHTML = '<i class="ph-fill ph-warning-circle" style="color:var(--danger)"></i> 單機模式';
+      }
+    }
+
+    document.getElementById("rideSpeed").addEventListener("change", () => {
+        window.save(); 
+        render();      
+    });
+    
+    init();
+  </script>
+</body>
+</html>
